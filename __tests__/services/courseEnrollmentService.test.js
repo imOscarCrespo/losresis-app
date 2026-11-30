@@ -101,7 +101,7 @@ describe("submitCourseSurveyAnswers", () => {
     ["invalid_answers", /no es válida/],
     ["app_update_required", /Actualiza la app/],
     ["min_attendance_not_met", /asistencia mínima/],
-    ["survey_not_open_yet", /último día/],
+    ["survey_not_open_yet", /última sesión/],
   ])("traduce %s", async (code, message) => {
     mockSupabase.rpc.mockResolvedValue({ data: null, error: { message: code } });
     const result = await submitCourseSurveyAnswers("course-1", { docentes: 5 });

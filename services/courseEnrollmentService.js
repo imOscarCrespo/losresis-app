@@ -18,7 +18,7 @@ const ERROR_MESSAGES = {
   no_session_today: "Hoy no hay sesión de este curso.",
   checkin_closed: "El fichaje aún no está abierto.",
   invalid_code: "Código incorrecto o caducado.",
-  survey_not_open_yet: "La encuesta se abre el último día del curso.",
+  survey_not_open_yet: "La encuesta se abre al acabar la última sesión del curso.",
   min_attendance_not_met:
     "No llegas a la asistencia mínima del curso, así que no puedes hacer la encuesta ni obtener el certificado.",
   invalid_survey_answer: "Responde a todas las preguntas de la encuesta.",

@@ -79,6 +79,56 @@ describe("describeCourseSurvey", () => {
     expect(view.message).toContain("16 de enero de 2026");
   });
 
+  it("último día antes de acabar la última sesión: dice a qué hora se abre, aunque aún no llegue al mínimo", () => {
+    const view = describeCourseSurvey(
+      summary({
+        survey_available: false,
+        meets_min_attendance: false,
+        attendance_percent: 66,
+        survey_opens_at: "2026-01-16T09:00:00+00:00",
+      }),
+      new Date("2026-01-16T04:26:00Z")
+    );
+    expect(view).toEqual({
+      kind: "pending",
+      message:
+        "La encuesta se abrirá hoy a las 10:00, al acabar la última sesión del curso. Al completarla obtendrás tu certificado de asistencia.",
+    });
+  });
+
+  it("días antes: dice el día y la hora", () => {
+    const view = describeCourseSurvey(
+      summary({
+        today: "2026-01-13",
+        survey_available: false,
+        survey_opens_at: "2026-01-16T09:00:00+00:00",
+      }),
+      new Date("2026-01-13T10:00:00Z")
+    );
+    expect(view.message).toContain("se abrirá el 16 de enero de 2026 a las 10:00");
+  });
+
+  it("sin horas en el último día (se abre a las 00:00): no inventa una hora", () => {
+    const view = describeCourseSurvey(
+      summary({
+        today: "2026-01-13",
+        survey_available: false,
+        survey_opens_at: "2026-01-15T23:00:00+00:00",
+      }),
+      new Date("2026-01-13T10:00:00Z")
+    );
+    expect(view.message).toContain("se abrirá el 16 de enero de 2026, al acabar");
+  });
+
+  it("pasada la hora de apertura manda lo que diga la base", () => {
+    expect(
+      describeCourseSurvey(
+        summary({ survey_opens_at: "2026-01-16T09:00:00+00:00" }),
+        new Date("2026-01-16T09:30:00Z")
+      )
+    ).toEqual({ kind: "available" });
+  });
+
   it("con la encuesta hecha: enseña el certificado aunque ya no cumpla el mínimo", () => {
     expect(
       describeCourseSurvey(

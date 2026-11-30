@@ -22,12 +22,34 @@ export const SURVEY_COMMENTS_MAX_LENGTH = 2000;
  *   - null: no hay nada que enseñar (curso externo, no inscrito, sin días, o
  *     una base anterior a la encuesta).
  *   - { kind: "certificate", certificate }: ya hizo la encuesta.
- *   - { kind: "pending", message }: el curso aún no ha llegado al último día.
+ *   - { kind: "pending", message }: la encuesta aún no se ha abierto. Se abre al
+ *     acabar la última sesión del curso (`survey_opens_at`, desde 2026-11-30;
+ *     una base anterior solo manda el día, `survey_opens_on`).
  *   - { kind: "locked", message }: no cumple la asistencia mínima o, sin
  *     mínimo, no ha ido a ninguna sesión.
  *   - { kind: "available" }: puede hacer la encuesta.
  */
-export const describeCourseSurvey = (summary) => {
+/** «10:00» en hora de Madrid; null si es medianoche (el día no tiene horas). */
+const openingTime = (iso) => {
+  const date = new Date(iso);
+  if (Number.isNaN(date.getTime())) return null;
+  let time;
+  try {
+    time = date.toLocaleTimeString("es-ES", {
+      hour: "2-digit",
+      minute: "2-digit",
+      hour12: false,
+      timeZone: "Europe/Madrid",
+    });
+  } catch {
+    time = date.toLocaleTimeString("es-ES", { hour: "2-digit", minute: "2-digit", hour12: false });
+  }
+  return time === "00:00" ? null : time;
+};
+
+const PENDING_TAIL = "Al completarla obtendrás tu certificado de asistencia.";
+
+export const describeCourseSurvey = (summary, now = new Date()) => {
   if (!summary || summary.enrollment_mode !== "in_app" || !summary.is_enrolled) {
     return null;
   }
@@ -40,12 +62,29 @@ export const describeCourseSurvey = (summary) => {
 
   if (summary.survey_available) return { kind: "available" };
 
+  // Último día, antes de que acabe la última sesión: aún puede fichar, así que
+  // no se le dice que no llega al mínimo.
+  const opensAt = summary.survey_opens_at ? new Date(summary.survey_opens_at) : null;
+  if (opensAt && !Number.isNaN(opensAt.getTime()) && now < opensAt) {
+    const time = openingTime(summary.survey_opens_at);
+    const isLastDay = summary.today && summary.today >= summary.survey_opens_on;
+    const when = isLastDay
+      ? time
+        ? `hoy a las ${time}`
+        : "hoy"
+      : `el ${formatDateOnly(summary.survey_opens_on)}${time ? ` a las ${time}` : ""}`;
+    return {
+      kind: "pending",
+      message: `La encuesta se abrirá ${when}, al acabar la última sesión del curso. ${PENDING_TAIL}`,
+    };
+  }
+
   if (summary.today && summary.today < summary.survey_opens_on) {
     return {
       kind: "pending",
       message: `La encuesta se abrirá el ${formatDateOnly(
         summary.survey_opens_on
-      )}, el último día del curso. Al completarla obtendrás tu certificado de asistencia.`,
+      )}, el último día del curso. ${PENDING_TAIL}`,
     };
   }
 

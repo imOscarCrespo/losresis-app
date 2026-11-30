@@ -376,6 +376,16 @@ export default function CourseDetailScreen({
 
   const attendance = useMemo(() => describeCourseAttendance(summary), [summary]);
   const survey = useMemo(() => describeCourseSurvey(summary), [summary]);
+  // Con la pantalla abierta al acabar la última sesión, la encuesta aparece sola.
+  useEffect(() => {
+    if (survey?.kind !== "pending" || !summary?.survey_opens_at) return undefined;
+    const wait = new Date(summary.survey_opens_at).getTime() - Date.now();
+    if (!(wait > 0 && wait < 12 * 60 * 60 * 1000)) return undefined;
+    const timer = setTimeout(() => {
+      loadSummary();
+    }, wait + 2000);
+    return () => clearTimeout(timer);
+  }, [survey?.kind, summary?.survey_opens_at, loadSummary]);
   const surveyForm = useMemo(() => surveyFormFor(summary), [summary]);
   const sessionRows = useMemo(() => describeCourseSessions(summary), [summary]);
   const sessionsToday = useMemo(() => todaySessions(summary), [summary]);
