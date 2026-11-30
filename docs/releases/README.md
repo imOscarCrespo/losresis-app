@@ -3,6 +3,11 @@
 Un fichero por versión (`<version>.md`) con todo lo que lleva: tareas de ClickUp, otros cambios y
 el checklist de publicación. Lo mantiene la skill `/product-task`.
 
+Además, [`LEDGER.md`](LEDGER.md) apunta en una línea **cada** cambio que se sube, en cualquier
+repo (app, `losresis-db`, panel, y también las correcciones de datos a mano). Dice qué versión
+de la app lo lleva o si ya está en producción sin ella. Ahí se ve qué hay en `main` que aún no
+ha salido en tiendas. Al publicar una versión, sus filas pasan a `publicada <fecha>`.
+
 ## Ciclo de vida
 
 1. **Abrir versión.** Producto marca cada tarea de ClickUp con un tag de versión (`1.0.93`). La

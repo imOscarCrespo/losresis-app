@@ -369,6 +369,13 @@ antes de desplegar.
 
 Cada versión de la app tiene un fichero `docs/releases/<version>.md` con las tareas que lleva.
 
+**Ledger (OBLIGATORIO, petición del usuario, 2026-11-30):** además, cada cambio que se sube
+añade una fila arriba del todo en `docs/releases/LEDGER.md`. También los que solo tocan
+`losresis-db` o el panel, y las correcciones de datos a mano. La fila lleva la fecha, el
+cambio, la versión de la app (o `—`), los commits de BD y panel, y el estado (`en producción` /
+`en main → <versión>`). Si la app publicada ve algo distinto hasta que salga la nueva, se dice
+en la fila. Al publicar una versión, sus filas pasan a `publicada <fecha>`.
+
 **Qué versión usar.** La decide producto con un **tag de versión** en la tarea (`tags` de
 `task.json`, p. ej. `"1.0.93"`; acepta también `v1.0.93`). En Freedcamp usa `version` de
 `task.json`, que ya resuelve el tag o el comentario «Versión: x.y.z». No la deduzcas de `app.json`.
