@@ -22,10 +22,25 @@ El detalle de cada cambio de la app está en `<versión>.md`. Este fichero es so
     o desplegado.
   - `en main → <versión>`: el cambio de la app está en `main` y sale con esa versión.
   - `publicada <fecha>`: cuando se publica la versión, se cambian a esto todas sus filas
-    `en main`.
+    `en main`. Antes se comprueba en `app_versions` (abajo).
 - **Compatibilidad:** si la base de datos o el panel cambian algo que la app publicada ve de
   otra forma, se dice en la fila (p. ej. «la 1.0.98 no ve el aviso nuevo»).
 - El historial anterior al 2026-11-21 está solo en los ficheros de cada versión (1.0.91–1.0.98).
+
+## Versión en producción
+
+La fuente de verdad es la tabla `app_versions` de Supabase: una fila por plataforma con
+`min_required_version` (la mínima que la app obliga a tener) e `is_force_update`. Se consulta
+antes de tocar este ledger o el estado de una versión, y al empezar cualquier cambio de la app:
+
+```bash
+cd ~/code/losresis-shared/losresis-app
+supabase db query --linked "select platform, min_required_version, is_force_update, updated_at from app_versions where is_active"
+```
+
+Última comprobación (2026-11-30): **1.0.98** en iOS y Android, actualización forzada, desde el
+2026-11-22. `min_required_version` es la mínima, no necesariamente la última publicada: si una
+versión sale sin subir la mínima, se apunta su fecha de publicación a mano.
 
 ## Cambios
 

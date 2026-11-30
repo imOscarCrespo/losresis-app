@@ -374,7 +374,9 @@ añade una fila arriba del todo en `docs/releases/LEDGER.md`. También los que s
 `losresis-db` o el panel, y las correcciones de datos a mano. La fila lleva la fecha, el
 cambio, la versión de la app (o `—`), los commits de BD y panel, y el estado (`en producción` /
 `en main → <versión>`). Si la app publicada ve algo distinto hasta que salga la nueva, se dice
-en la fila. Al publicar una versión, sus filas pasan a `publicada <fecha>`.
+en la fila. Al publicar una versión, sus filas pasan a `publicada <fecha>`. La versión en producción
+se comprueba siempre en la tabla `app_versions` de Supabase (`min_required_version` por
+plataforma), no en los ficheros de versión.
 
 **Qué versión usar.** La decide producto con un **tag de versión** en la tarea (`tags` de
 `task.json`, p. ej. `"1.0.93"`; acepta también `v1.0.93`). En Freedcamp usa `version` de
