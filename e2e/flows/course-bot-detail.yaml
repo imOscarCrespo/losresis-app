@@ -1,0 +1,51 @@
+# Bot de cursos (/buscar-cursos, 2026-12-10): la ficha de un curso publicado por
+# el bot se lee bien en la app.
+#
+#   scripts/e2e.sh e2e/flows/course-bot-detail.yaml
+#
+# Curso real del bot «Ecocardiografía fetal básica 2027 (curso online en español)»
+# (3687b5f7-5bc9-4f3b-b05e-c09a5453d95b): curso online con periodo de acceso,
+# guardado con una sola fecha y «Disponible hasta…» en Más información.
+# Se abre con el enlace de fichaje, que lleva al detalle (el fichaje falla, da
+# igual). Solo lee: repetible. Si el curso se archiva, cambiar el id.
+appId: com.losresis.app
+name: "Ficha de un curso del bot"
+---
+- runFlow:
+    when:
+      visible: "Open in .*LosResis.*"
+    commands:
+      - tapOn: "Cancel"
+- launchApp:
+    clearState: true
+- runFlow: ../subflows/login.yaml
+
+- openLink: "losresis://course-checkin?c=3687b5f7-5bc9-4f3b-b05e-c09a5453d95b&k=000000"
+- runFlow:
+    when:
+      visible: "Open in .*LosResis.*"
+    commands:
+      - tapOn: "Open"
+- extendedWaitUntil:
+    visible: "Ecocardiografía fetal básica 2027.*"
+    timeout: 30000
+- runFlow:
+    when:
+      visible: "OK"
+    commands:
+      - tapOn: "OK"
+- assertVisible: "Medicina Fetal Barcelona.*"
+- takeScreenshot: course-bot-1-cabecera
+
+- scrollUntilVisible:
+    element:
+      text: "Objetivos"
+    centerElement: true
+- takeScreenshot: course-bot-2-objetivos
+
+- scrollUntilVisible:
+    element:
+      text: "Disponible hasta el 30/11/2027.*"
+    centerElement: true
+- assertVisible: "Más información"
+- takeScreenshot: course-bot-3-mas-informacion

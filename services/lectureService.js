@@ -256,7 +256,12 @@ const buildCoursesQuery = ({
     query = query.or(courseSpecialityOrFilter(specialityId));
   }
   if (createdById) {
-    query = query.eq("created_by_id", createdById);
+    // «Mis cursos»: el autor también ve sus borradores.
+    query = query.eq("created_by_id", createdById).neq("status", "archived");
+  } else {
+    // Catálogo: solo publicados. La RLS de courses deja leer borradores y
+    // archivados (p. ej. los 57 del bot de Kimi, archivados el 2026-12-10).
+    query = query.eq("status", PUBLISHED_STATUS);
   }
   if (from != null && to != null) {
     query = query.range(from, to);
