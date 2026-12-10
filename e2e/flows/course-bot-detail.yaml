@@ -45,7 +45,7 @@ name: "Ficha de un curso del bot"
 
 - scrollUntilVisible:
     element:
-      text: "Disponible hasta el 30/11/2027.*"
-    centerElement: true
+      text: "[\\s\\S]*Disponible hasta el 30/11/2027[\\s\\S]*"
+    visibilityPercentage: 50
 - assertVisible: "Más información"
 - takeScreenshot: course-bot-3-mas-informacion
