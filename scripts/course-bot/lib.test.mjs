@@ -127,6 +127,14 @@ test("duplicados: mismo id del bot, título parecido con fecha cercana, cambio d
   const moved = { id: "3", source: BOT_SOURCE, external_id: "otro", title: "XXIX Reunión Anual", event_dates: ["2027-06-01"] };
   assert.equal(findDuplicate(course, [moved]).kind, "date_change");
 
+  // Título corto contenido en uno largo, mismas fechas (ESSM 2027, 2026-12-10).
+  const essm = normalizeItem({ ...base, title: "ESSM Congress 2027", dates: ["2027-02-04", "2027-02-05"] }, ctx).course;
+  const essmLong = { id: "5", source: BOT_SOURCE, external_id: "x", title: "ESSM Congress 2027 – Congreso de la European Society for Sexual Medicine", event_dates: ["2027-02-04", "2027-02-05"] };
+  assert.equal(findDuplicate(essm, [essmLong]).kind, "similar");
+  // Dos palabras comunes no bastan aunque coincida la fecha.
+  const short = normalizeItem({ ...base, title: "Curso 2027", dates: ["2027-02-04"] }, ctx).course;
+  assert.equal(findDuplicate(short, [essmLong]), null);
+
   const other = { id: "4", source: null, title: "Curso de ecografía", event_dates: ["2027-02-21"] };
   assert.equal(findDuplicate(course, [other]), null);
 });

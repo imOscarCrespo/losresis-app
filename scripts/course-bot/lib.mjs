@@ -84,14 +84,32 @@ export const titleKey = (s) =>
 
 const STOP = new Set(["de", "la", "el", "en", "y", "del", "los", "las", "para", "con", "a", "the", "of", "and", "on", "in", "for", "i", "d", "l"]);
 
-/** Parecido entre títulos (0–1): Jaccard de palabras con contenido. */
-export const titleSimilarity = (a, b) => {
-  const ta = new Set(titleKey(a).split(" ").filter((w) => w && !STOP.has(w)));
-  const tb = new Set(titleKey(b).split(" ").filter((w) => w && !STOP.has(w)));
-  if (!ta.size || !tb.size) return 0;
+const titleWords = (s) => new Set(titleKey(s).split(" ").filter((w) => w && !STOP.has(w)));
+
+const overlap = (a, b) => {
+  const ta = titleWords(a);
+  const tb = titleWords(b);
   let inter = 0;
   for (const w of ta) if (tb.has(w)) inter++;
-  return inter / (ta.size + tb.size - inter);
+  return { ta: ta.size, tb: tb.size, inter };
+};
+
+/** Parecido entre títulos (0–1): Jaccard de palabras con contenido. */
+export const titleSimilarity = (a, b) => {
+  const { ta, tb, inter } = overlap(a, b);
+  if (!ta || !tb) return 0;
+  return inter / (ta + tb - inter);
+};
+
+/**
+ * Cuánto del título más corto está en el otro (0–1). «ESSM Congress 2027» está
+ * entero en «ESSM Congress 2027 – Congreso de la European Society…». Con menos
+ * de 3 palabras no cuenta: «Curso 2027» estaría en cualquier título.
+ */
+export const titleContainment = (a, b) => {
+  const { ta, tb, inter } = overlap(a, b);
+  const shorter = Math.min(ta, tb);
+  return shorter < 3 ? 0 : inter / shorter;
 };
 
 // ---------------------------------------------------------------------------
@@ -433,7 +451,8 @@ export const findDuplicate = (course, existingCourses) => {
   const dates = new Set(course.event_dates);
   for (const ex of existingCourses) {
     const sim = titleSimilarity(course.title, ex.title);
-    if (sim < 0.6) continue;
+    const contained = titleContainment(course.title, ex.title);
+    if (sim < 0.6 && contained < 0.8) continue;
     const exDates = ex.event_dates || [];
     const shared = exDates.some((d) => dates.has(d));
     const near = exDates.some((d) =>
